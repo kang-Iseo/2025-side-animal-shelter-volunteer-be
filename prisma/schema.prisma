@@ -1,0 +1,468 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// generator client {
+//   provider = "prisma-client-js"
+//   previewFeatures = ["typedSql"]
+// }
+
+// datasource db {
+//   provider = "postgresql"
+//   url      = env("DATABASE_URL")
+// }
+
+generator client {
+  provider        = "prisma-client"
+  // Preview Feature 활성화
+  previewFeatures = ["relationJoins"]
+  output          = "./generated" // 명령어 실행 위치에 생성
+  moduleFormat    = "esm" // "cjs" 또는 "esm"
+}
+
+datasource db {
+  provider     = "postgresql"
+  // 관계 모드 : 실제 데이터베이스에는 FK 생성안함
+  relationMode = "prisma"
+}
+
+// (generator와 datasource 설정은 그대로 유지하세요)
+
+// 규칙
+// 이미지는 Img 줄임 사용
+// 모든 파일은 끝에 Url 사용
+
+// ============================================
+// 사용자 관련
+// ============================================
+
+model User {
+  id              BigInt                 @id @default(autoincrement()) @map("id")
+  guid            String                 @unique @map("guid") @db.VarChar(40)
+  email           String                 @unique @map("email")
+  password        String?                @map("password")
+  name            String                 @map("name")
+  nickname        String                 @unique @map("nickname")
+  phone           String?                @map("phone")
+  profileImgUrl   String?                @map("profile_img_url")
+  status          String                 @default("ACTIVE") @map("status")
+  role            String                 @default("USER") @map("role")
+  loginMethod     String?                @default("EMAIL") @map("login_method")
+  lastLoginAt     DateTime?              @map("last_login_at")
+  refreshToken    String?                @map("refresh_token")
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt @map("updated_at")
+  deletedAt       DateTime?              @map("deleted_at")
+  accounts        Account[]
+  locations       UserLocation[]
+  bookmarkGroups  BookmarkGroup[]
+  volunteerPosts  VolunteerPost[]
+  applications    VolunteerApplication[]
+  writtenReviews  Review[]               @relation("ReviewWriter")
+  reputationGroup ReputationGroup?
+  // volunteerTimes  VolunteerTime[] // 주석 처리됨 - VolunteerTime 모델이 현재 사용되지 않음
+
+  @@index([status], name: "user_status_index") // 사용자 상태별 필터링시 사용
+  @@map("users")
+}
+
+model Account {
+  id           BigInt    @id @default(autoincrement()) @map("id")
+  guid         String    @unique @map("guid") @db.VarChar(40)
+  userId       BigInt    @map("user_id")
+  provider     String    @map("provider")
+  providerId   String    @map("provider_id")
+  accessToken  String?   @map("access_token")
+  refreshToken String?   @map("refresh_token")
+  expiresAt    DateTime? @map("expires_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerId]) // 프로바이더 및 프로바이더 아이디 중복 방지
+  @@index([userId], name: "account_user_id_index") // 사용자 아이디별 필터링시 사용
+  @@map("accounts")
+}
+
+model UserLocation {
+  id               BigInt    @id @default(autoincrement()) @map("id")
+  guid             String    @unique @map("guid") @db.VarChar(40)
+  userId           BigInt?   @map("user_id")
+  name             String    @map("name") // 장소명
+  countryCode      String?   @map("country_code") // 국가 코드 (KR: 대한민국)
+  area1            String?   @map("area_1") // 광역 행정구역 (서울특별시/부산광역시/경기도 등)
+  area2            String?   @map("area_2") // 기초 지자체 (구/시/군)
+  area3            String?   @map("area_3") // 지역 단위 (동/읍/면 등)
+  postalCode       String?   @map("postal_code") // 5자리 우편번호
+  address1         String?   @map("address_1") // 도로명 + 건물번호
+  address2         String?   @map("address_2") // 건물명/층/호 등 상세
+  address3         String?   @map("address_3") // 기타 참고(입구, 안내 문구 등)
+  formattedAddress String?   @map("formatted_address") // 주소 형식화 (광역 행정구역 + 기초 지자체 + 더 작은 지역 단위 + 도로명 + 건물번호 + 건물명/층/호 등 상세 + 기타 참고(입구, 안내 문구 등))
+  lat              Float?    @map("lat") // 위도
+  lng              Float?    @map("lng") // 경도
+  isDefault        Boolean   @default(false) @map("is_default")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], name: "user_location_user_id_index") // 사용자 아이디별 필터링시 사용
+  @@index([area1, area2, area3], name: "user_location_area_index") // 광역 행정구역, 기초 지자체, 지역 단위별 필터링시 사용
+  @@map("user_locations")
+}
+
+// ============================================
+// 카테고리
+// ============================================
+
+model Category {
+  id          BigInt    @id @default(autoincrement()) @map("id")
+  guid        String    @unique @map("guid") @db.VarChar(40)
+  type        String    @map("type") // 봉사 관련 카테고리, 보호소 관련 카테고리 등의 확장성 고려
+  name        String    @unique @map("name")
+  description String?   @map("description")
+  iconUrl     String?   @map("icon_url")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  volunteerPosts VolunteerPost[] @relation("CategoryVolunteerPosts")
+
+  @@index([type], name: "category_type_index") // 카테고리 타입별 필터링시 사용
+  @@index([name], name: "category_name_index") // 카테고리 이름별 필터링시 사용
+  @@map("categories")
+}
+
+// ============================================
+// 봉사 구인글 관련
+// ============================================
+
+model VolunteerPost {
+  id           BigInt @id @default(autoincrement()) @map("id")
+  guid         String @unique @map("guid") @db.VarChar(40)
+  authorUserId BigInt @map("author_user_id") // 사용자아이디
+  authorType   String @map("author_type") // 개인, 보호소
+
+  categoryId BigInt? @map("category_id")
+
+  title       String @map("title")
+  description String @db.Text
+  viewCount   Int    @default(0) @map("view_count")
+  shelterName String @map("shelter_name")
+
+  area1            String?   @map("area_1") // 광역 행정구역 (서울특별시/부산광역시/경기도 등)
+  area2            String?   @map("area_2") // 기초 지자체 (구/시/군)
+  area3            String?   @map("area_3") // 지역 단위 (동/읍/면 등)
+  postalCode       String?   @map("postal_code") // 5자리 우편번호
+  address1         String?   @map("address_1") // 도로명 + 건물번호
+  address2         String?   @map("address_2") // 건물명/층/호 등 상세
+  address3         String?   @map("address_3") // 기타 참고(입구, 안내 문구 등)
+  formattedAddress String?   @map("formatted_address") // 주소 형식화 (광역 행정구역 + 기초 지자체 + 더 작은 지역 단위 + 도로명 + 건물번호 + 건물명/층/호 등 상세 + 기타 참고(입구, 안내 문구 등))
+  lat              Float?    @map("lat") // 위도
+  lng              Float?    @map("lng") // 경도
+  startDate        DateTime  @map("start_date")
+  endDate          DateTime  @map("end_date")
+  status           String    @default("RECRUITING")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
+
+  authorUser   User                   @relation(fields: [authorUserId], references: [id], onDelete: Cascade)
+  category     Category?              @relation("CategoryVolunteerPosts", fields: [categoryId], references: [id], onDelete: SetNull)
+  timeSlots    VolunteerTimeSlot[]
+  postItems    VolunteerPostItem[]
+  applications VolunteerApplication[]
+  bookmarks    Bookmark[]
+  reviews      Review[]               @relation("VolunteerPostReviews") // 관계 이름 명시
+
+  @@index([authorUserId], name: "volunteer_post_author_user_id_index") // 사용자 아이디별 필터링시 사용
+  @@index([categoryId], name: "volunteer_post_category_id_index") // 카테고리 아이디별 필터링시 사용
+  @@index([status], name: "volunteer_post_status_index") // 봉사 구인글 상태별 필터링시 사용
+  @@index([startDate, endDate], name: "volunteer_post_date_range_index") // 봉사 구인글 날짜 범위별 필터링시 사용
+  @@index([area1, area2, area3], name: "volunteer_post_area_index") // 광역 행정구역, 기초 지자체, 지역 단위별 필터링시 사용
+  @@map("volunteer_posts")
+}
+
+enum PostStatus {
+  RECRUITING
+  CLOSED
+  COMPLETED
+  CANCELLED
+}
+
+// 어떤날짜의 어떤 시간대인지
+model VolunteerTimeSlot {
+  id                   BigInt                @id @default(autoincrement()) @map("id")
+  guid                 String                @unique @map("guid") @db.VarChar(40)
+  volunteerPostId      BigInt                @map("volunteer_post_id")
+  date                 DateTime              @map("date")
+  startTime            String                @map("start_time")
+  endTime              String                @map("end_time")
+  maxParticipants      Int?                  @map("max_participants")
+  status               String                @default("OPEN") @map("status") // 해당 시간대 구인 상태 (오픈, 마감 등) 
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+  deletedAt            DateTime?             @map("deleted_at")
+  volunteerPost        VolunteerPost         @relation(fields: [volunteerPostId], references: [id], onDelete: Cascade)
+  applicationTimeSlots ApplicationTimeSlot[]
+
+  @@index([volunteerPostId], name: "volunteer_time_slot_volunteer_post_id_index") // 봉사 구인글 아이디별 필터링시 사용
+  @@index([date], name: "volunteer_time_slot_date_index") // 날짜별 필터링시 사용
+  @@index([startTime, endTime], name: "volunteer_time_slot_time_range_index") // 시간대별 필터링시 사용
+  @@index([status], name: "volunteer_time_slot_status_index") // 해당 시간대 구인 상태별 필터링시 사용
+  @@map("volunteer_time_slots")
+}
+
+// ============================================
+// 준비물 관련
+// ============================================
+
+model Item {
+  id          BigInt              @id @default(autoincrement()) @map("id")
+  guid        String              @unique @map("guid") @db.VarChar(40)
+  type        String              @map("type")
+  name        String              @unique @map("name")
+  description String?             @map("description")
+  unit        String              @map("unit") // 단위 - 같은 준비물은 항상 같은 단위 사용 (ex. 마스크 20개, 사료 5kg)
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+  deletedAt   DateTime?           @map("deleted_at")
+  postItems   VolunteerPostItem[]
+
+  @@index([type], name: "item_type_index") // 준비물 타입별 필터링시 사용
+  @@map("items")
+}
+
+model VolunteerPostItem {
+  id              BigInt        @id @default(autoincrement()) @map("id")
+  guid            String        @unique @map("guid") @db.VarChar(40)
+  volunteerPostId BigInt        @map("volunteer_post_id")
+  itemId          BigInt        @map("item_id")
+  quantity        Int           @default(1) @map("quantity") // 수량
+  description     String?       @map("description") // 봉사모집글 작성자가 준비물에 대한 설명 작성할 수 있음
+  isRequired      Boolean       @default(false) @map("is_required")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  deletedAt       DateTime?     @map("deleted_at")
+  volunteerPost   VolunteerPost @relation(fields: [volunteerPostId], references: [id], onDelete: Cascade)
+  item            Item          @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([volunteerPostId, itemId])
+  @@index([volunteerPostId], name: "volunteer_post_item_volunteer_post_id_index") // 봉사 구인글 아이디별 필터링시 사용
+  @@index([itemId], name: "volunteer_post_item_item_id_index") // 준비물 아이디별 필터링시 사용
+  @@index([isRequired], name: "volunteer_post_item_is_required_index") // 필수 여부별 필터링시 사용
+  @@map("volunteer_post_items")
+}
+
+// ============================================
+// 봉사 신청 관련
+// ============================================
+
+model VolunteerApplication {
+  id                BigInt                             @id @default(autoincrement()) @map("id")
+  guid              String                             @unique @map("guid") @db.VarChar(40)
+  userId            BigInt                             @map("user_id")
+  volunteerPostId   BigInt                             @map("volunteer_post_id")
+  status            String                             @default("PENDING") @map("status") // 신청완료, 승인완료, 승인거절, 취소
+  attended          Boolean?                           @map("attended")
+  isNotifiedAllowed Boolean?                           @default(true) @map("is_notified_allowed") // 알림톡 발송 허용 여부
+  isAttentionAgreed Boolean?                           @default(false) @map("is_attention_agreed") // 주의 사항 확인 및 동의 여부
+  createdAt         DateTime                           @default(now()) @map("created_at")
+  updatedAt         DateTime                           @updatedAt @map("updated_at")
+  deletedAt         DateTime?                          @map("deleted_at")
+  user              User                               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  volunteerPost     VolunteerPost                      @relation(fields: [volunteerPostId], references: [id], onDelete: Cascade)
+  timeSlots         ApplicationTimeSlot[]
+  cancellations     VolunteerApplicationCancellation[]
+
+  @@unique([userId, volunteerPostId])
+  @@index([userId], name: "volunteer_application_user_id_index") // 사용자 아이디별 필터링시 사용
+  @@index([volunteerPostId], name: "volunteer_application_volunteer_post_id_index") // 봉사 구인글 아이디별 필터링시 사용
+  @@index([status], name: "volunteer_application_status_index") // 봉사 신청 상태별 필터링시 사용
+  @@index([attended], name: "volunteer_application_attended_index") // 참여 여부별 필터링시 사용
+  @@index([isNotifiedAllowed], name: "volunteer_application_is_notified_allowed_index") // 알림톡 발송 허용 여부별 필터링시 사용
+  @@index([isAttentionAgreed], name: "volunteer_application_is_attention_agreed_index") // 주의 사항 확인 및 동의 여부별 필터링시 사용
+  @@map("volunteer_applications")
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model VolunteerApplicationCancellation {
+  id            BigInt               @id @default(autoincrement()) @map("id")
+  guid          String               @unique @map("guid") @db.VarChar(40)
+  applicationId BigInt               @map("application_id")
+  reason        String?              @map("reason") @db.Text
+  cancelledBy   String?              @map("cancelled_by") // 누구에 의해 필요 + 추가로 본인이 직접 취소한건지, 무단 결석인지 확인 가능 컬럼 필요
+  createdAt     DateTime             @default(now())
+  application   VolunteerApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId], name: "volunteer_application_cancellation_application_id_index") // 봉사 신청 아이디별 필터링시 사용
+  @@map("volunteer_application_cancellations")
+}
+
+model ApplicationTimeSlot {
+  id                     BigInt               @id @default(autoincrement()) @map("id")
+  guid                   String               @unique @map("guid") @db.VarChar(40)
+  volunteerApplicationId BigInt               @map("volunteer_application_id")
+  volunteerTimeSlotId    BigInt               @map("volunteer_time_slot_id")
+  createdAt              DateTime             @default(now())
+  application            VolunteerApplication @relation(fields: [volunteerApplicationId], references: [id], onDelete: Cascade)
+  timeSlot               VolunteerTimeSlot    @relation(fields: [volunteerTimeSlotId], references: [id], onDelete: Cascade)
+
+  @@unique([volunteerApplicationId, volunteerTimeSlotId])
+  @@index([volunteerApplicationId], name: "application_time_slot_volunteer_application_id_index") // 봉사 신청 아이디별 필터링시 사용
+  @@index([volunteerTimeSlotId], name: "application_time_slot_volunteer_time_slot_id_index") // 봉사 시간대 아이디별 필터링시 사용
+  @@map("application_time_slots")
+}
+
+// ============================================
+// 북마크 관련
+// ============================================
+
+model BookmarkGroup {
+  id        BigInt    @id @default(autoincrement()) @map("id")
+  guid      String    @unique @map("guid") @db.VarChar(40)
+  userId    BigInt    @map("user_id")
+  seq       Int       @default(1) @map("seq")
+  name      String    @map("name")
+  category  String    @map("category") // 봉사글인지, 보호소인지 등등
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookmarks Bookmark[]
+
+  @@index([userId], name: "bookmark_group_user_id_index") // 사용자 아이디별 필터링시 사용
+  @@index([category], name: "bookmark_group_category_index") // 북마크 그룹 카테고리별 필터링시 사용
+  @@map("bookmark_groups")
+}
+
+model Bookmark {
+  id              BigInt        @id @default(autoincrement()) @map("id")
+  guid            String        @unique @map("guid") @db.VarChar(40)
+  seq             Int           @default(1) @map("seq")
+  bookmarkGroupId BigInt        @map("bookmark_group_id")
+  volunteerPostId BigInt        @map("volunteer_post_id")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  deletedAt       DateTime?     @map("deleted_at")
+  bookmarkGroup   BookmarkGroup @relation(fields: [bookmarkGroupId], references: [id], onDelete: Cascade)
+  volunteerPost   VolunteerPost @relation(fields: [volunteerPostId], references: [id], onDelete: Cascade)
+
+  @@unique([bookmarkGroupId, volunteerPostId])
+  @@index([bookmarkGroupId], name: "bookmark_bookmark_group_id_index") // 북마크 그룹 아이디별 필터링시 사용
+  @@index([volunteerPostId], name: "bookmark_volunteer_post_id_index") // 봉사 구인글 아이디별 필터링시 사용
+  @@map("bookmarks")
+}
+
+// ============================================
+// 평판 관련
+// ============================================
+
+model ReputationGroup {
+  id           BigInt    @id @default(autoincrement()) @map("id")
+  guid         String    @unique @map("guid") @db.VarChar(40)
+  userId       BigInt    @unique @map("user_id")
+  avgRating    Float     @default(0) @map("avg_rating")
+  totalReviews Int       @default(0) @map("total_reviews")
+  totalHearts  Int       @default(0) @map("total_hearts")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviews      Review[]
+
+  @@index([userId], name: "reputation_group_user_id_index") // 사용자 아이디별 필터링시 사용
+  @@map("reputation_groups")
+}
+
+model Review {
+  id                BigInt     @id @default(autoincrement()) @map("id")
+  guid              String     @unique @map("guid") @db.VarChar(40)
+  reputationGroupId BigInt     @map("reputation_group_id")
+  writerId          BigInt     @map("writer_id")
+  volunteerPostId   BigInt?    @map("volunteer_post_id")
+  rating            Int        @map("rating")
+  comment           String?    @map("comment") @db.Text
+  reviewType        ReviewType @map("review_type")
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+  deletedAt         DateTime?  @map("deleted_at")
+
+  reputationGroup ReputationGroup @relation(fields: [reputationGroupId], references: [id], onDelete: Cascade)
+  writer          User            @relation("ReviewWriter", fields: [writerId], references: [id], onDelete: Cascade)
+  volunteerPost   VolunteerPost?  @relation("VolunteerPostReviews", fields: [volunteerPostId], references: [id], onDelete: SetNull)
+
+  @@index([reputationGroupId], name: "review_reputation_group_id_index") // 평판 그룹 아이디별 필터링시 사용
+  @@index([writerId], name: "review_writer_id_index") // 작성자 아이디별 필터링시 사용
+  @@index([volunteerPostId], name: "review_volunteer_post_id_index") // 봉사 구인글 아이디별 필터링시 사용
+  @@map("reviews")
+}
+
+enum ReviewType {
+  PARTICIPANT_TO_ORGANIZER
+  ORGANIZER_TO_PARTICIPANT
+}
+
+// ============================================
+// 파일 버킷 관련
+// ============================================
+
+model FileBucket {
+  id             BigInt    @id @default(autoincrement()) @map("id")
+  guid           String    @unique @map("guid") @db.VarChar(40)
+  kind           String    @default("NONE") @map("kind")
+  entity         String    @map("entity")
+  entityColumn   String    @map("entity_column")
+  entityGuid     String?   @map("entity_guid")
+  path           String    @map("path")
+  originFilename String    @map("origin_filename")
+  size           BigInt    @map("size")
+  ext            String    @map("ext")
+  encoding       String    @map("encoding")
+  mimeType       String    @map("mime_type")
+  isUsed         Boolean?  @map("is_used")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@index([entityGuid], name: "file_bucket_entity_guid_index") // 엔티티 아이디별 필터링시 사용
+  @@index([entityColumn], name: "file_bucket_entity_column_index") // 엔티티 컬럼별 필터링시 사용
+  @@index([entityGuid, entityColumn], name: "file_bucket_entity_guid_and_column_index") // 엔티티 아이디 및 컬럼별 필터링시 사용
+  @@index([isUsed], name: "file_bucket_is_used_index") // 사용 여부별 필터링시 사용
+  @@index([deletedAt], name: "file_bucket_deleted_at_index") // 삭제 여부별 필터링시 사용
+  @@map("file_bucket")
+}
+
+// ============================================
+// 봉사시간 --> 봉사 시간 인증 기록 --> 지금은 고려 x
+// ============================================
+
+//model VolunteerTime {
+//  id              BigInt    @id @default(autoincrement()) @map("id")
+//  guid            String    @unique @map("guid") @db.VarChar(40)
+//  userId          BigInt    @map("user_id")
+// volunteerPostId BigInt    @map("volunteer_post_id")
+//  applicationId   BigInt?   @map("application_id")
+//  date            DateTime  @map("date")
+//  startTime       DateTime  @map("start_time")
+// endTime         DateTime  @map("end_time")
+//  hours           Float     @map("hours")
+//  verified        Boolean   @default(false) @map("verified")
+//  verifiedBy      String?   @map("verified_by")
+//  createdAt       DateTime  @default(now()) @map("created_at")
+//  updatedAt       DateTime  @updatedAt @map("updated_at")
+//  deletedAt       DateTime? @map("deleted_at")
+
+//  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+//  volunteerPost VolunteerPost @relation(fields: [volunteerPostId], references: [id], onDelete: Cascade)
+
+//  @@map("volunteer_times")
+//}
