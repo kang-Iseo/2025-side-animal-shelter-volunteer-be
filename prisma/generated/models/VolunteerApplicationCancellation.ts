@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums.js"
-import type * as Prisma from "../internal/prismaNamespace.js"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model VolunteerApplicationCancellation
@@ -203,7 +203,7 @@ export type VolunteerApplicationCancellationGroupByOutputType = {
   _max: VolunteerApplicationCancellationMaxAggregateOutputType | null
 }
 
-type GetVolunteerApplicationCancellationGroupByPayload<T extends VolunteerApplicationCancellationGroupByArgs> = Prisma.PrismaPromise<
+export type GetVolunteerApplicationCancellationGroupByPayload<T extends VolunteerApplicationCancellationGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<VolunteerApplicationCancellationGroupByOutputType, T['by']> &
       {
@@ -1211,6 +1211,11 @@ export type VolunteerApplicationCancellationFindManyArgs<ExtArgs extends runtime
    * Skip the first `n` VolunteerApplicationCancellations.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of VolunteerApplicationCancellations.
+   */
   distinct?: Prisma.VolunteerApplicationCancellationScalarFieldEnum | Prisma.VolunteerApplicationCancellationScalarFieldEnum[]
   relationLoadStrategy?: Prisma.RelationLoadStrategy
 }

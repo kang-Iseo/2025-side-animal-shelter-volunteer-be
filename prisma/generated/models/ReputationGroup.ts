@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums.js"
-import type * as Prisma from "../internal/prismaNamespace.js"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model ReputationGroup
@@ -236,7 +236,7 @@ export type ReputationGroupGroupByOutputType = {
   _max: ReputationGroupMaxAggregateOutputType | null
 }
 
-type GetReputationGroupGroupByPayload<T extends ReputationGroupGroupByArgs> = Prisma.PrismaPromise<
+export type GetReputationGroupGroupByPayload<T extends ReputationGroupGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<ReputationGroupGroupByOutputType, T['by']> &
       {
@@ -1409,6 +1409,11 @@ export type ReputationGroupFindManyArgs<ExtArgs extends runtime.Types.Extensions
    * Skip the first `n` ReputationGroups.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of ReputationGroups.
+   */
   distinct?: Prisma.ReputationGroupScalarFieldEnum | Prisma.ReputationGroupScalarFieldEnum[]
   relationLoadStrategy?: Prisma.RelationLoadStrategy
 }

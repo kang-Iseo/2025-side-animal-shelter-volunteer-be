@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums.js"
-import type * as Prisma from "../internal/prismaNamespace.js"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model VolunteerPost
@@ -352,7 +352,7 @@ export type VolunteerPostGroupByOutputType = {
   _max: VolunteerPostMaxAggregateOutputType | null
 }
 
-type GetVolunteerPostGroupByPayload<T extends VolunteerPostGroupByArgs> = Prisma.PrismaPromise<
+export type GetVolunteerPostGroupByPayload<T extends VolunteerPostGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<VolunteerPostGroupByOutputType, T['by']> &
       {
@@ -3112,6 +3112,11 @@ export type VolunteerPostFindManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Skip the first `n` VolunteerPosts.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of VolunteerPosts.
+   */
   distinct?: Prisma.VolunteerPostScalarFieldEnum | Prisma.VolunteerPostScalarFieldEnum[]
   relationLoadStrategy?: Prisma.RelationLoadStrategy
 }

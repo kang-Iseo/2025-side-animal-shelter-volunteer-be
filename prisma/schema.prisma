@@ -16,7 +16,7 @@ generator client {
   // Preview Feature 활성화
   previewFeatures = ["relationJoins"]
   output          = "./generated" // 명령어 실행 위치에 생성
-  moduleFormat    = "esm" // "cjs" 또는 "esm"
+  moduleFormat    = "cjs" // "cjs" 또는 "esm"
 }
 
 datasource db {

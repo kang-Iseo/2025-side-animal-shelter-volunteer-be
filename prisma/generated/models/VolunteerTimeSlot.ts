@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums.js"
-import type * as Prisma from "../internal/prismaNamespace.js"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model VolunteerTimeSlot
@@ -242,7 +242,7 @@ export type VolunteerTimeSlotGroupByOutputType = {
   _max: VolunteerTimeSlotMaxAggregateOutputType | null
 }
 
-type GetVolunteerTimeSlotGroupByPayload<T extends VolunteerTimeSlotGroupByArgs> = Prisma.PrismaPromise<
+export type GetVolunteerTimeSlotGroupByPayload<T extends VolunteerTimeSlotGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<VolunteerTimeSlotGroupByOutputType, T['by']> &
       {
@@ -1537,6 +1537,11 @@ export type VolunteerTimeSlotFindManyArgs<ExtArgs extends runtime.Types.Extensio
    * Skip the first `n` VolunteerTimeSlots.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of VolunteerTimeSlots.
+   */
   distinct?: Prisma.VolunteerTimeSlotScalarFieldEnum | Prisma.VolunteerTimeSlotScalarFieldEnum[]
   relationLoadStrategy?: Prisma.RelationLoadStrategy
 }

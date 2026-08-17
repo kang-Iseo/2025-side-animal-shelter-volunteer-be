@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums.js"
-import type * as Prisma from "../internal/prismaNamespace.js"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model FileBucket
@@ -273,7 +273,7 @@ export type FileBucketGroupByOutputType = {
   _max: FileBucketMaxAggregateOutputType | null
 }
 
-type GetFileBucketGroupByPayload<T extends FileBucketGroupByArgs> = Prisma.PrismaPromise<
+export type GetFileBucketGroupByPayload<T extends FileBucketGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<FileBucketGroupByOutputType, T['by']> &
       {
@@ -1316,6 +1316,11 @@ export type FileBucketFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Skip the first `n` FileBuckets.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of FileBuckets.
+   */
   distinct?: Prisma.FileBucketScalarFieldEnum | Prisma.FileBucketScalarFieldEnum[]
   relationLoadStrategy?: Prisma.RelationLoadStrategy
 }

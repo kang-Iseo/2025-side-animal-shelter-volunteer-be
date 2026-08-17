@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums.js"
-import type * as Prisma from "../internal/prismaNamespace.js"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model BookmarkGroup
@@ -228,7 +228,7 @@ export type BookmarkGroupGroupByOutputType = {
   _max: BookmarkGroupMaxAggregateOutputType | null
 }
 
-type GetBookmarkGroupGroupByPayload<T extends BookmarkGroupGroupByArgs> = Prisma.PrismaPromise<
+export type GetBookmarkGroupGroupByPayload<T extends BookmarkGroupGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<BookmarkGroupGroupByOutputType, T['by']> &
       {
@@ -1451,6 +1451,11 @@ export type BookmarkGroupFindManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Skip the first `n` BookmarkGroups.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of BookmarkGroups.
+   */
   distinct?: Prisma.BookmarkGroupScalarFieldEnum | Prisma.BookmarkGroupScalarFieldEnum[]
   relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
